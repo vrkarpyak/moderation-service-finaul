@@ -1,0 +1,11 @@
+fastapi[standard]==0.128.8
+pydantic==2.13.5
+asyncpg==0.32.0
+redis==6.4.0
+aiokafka==0.15.0
+psycopg2-binary==2.9.13
+PyYAML==6.0.3
+sqlparse==0.6.1
+pytest==8.4.2
+httpx==0.28.1
+prometheus-client==0.22.1

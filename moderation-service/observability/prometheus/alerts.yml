@@ -1,0 +1,22 @@
+groups:
+  - name: moderation
+    rules:
+      - alert: SimplePredictErrorBudgetBurn
+        expr: |
+          (
+            sum(rate(http_requests_total{job="api",path="/simple_predict",status=~"5.."}[1h]))
+            / sum(rate(http_requests_total{job="api",path="/simple_predict"}[1h]))
+            > 14.4 * 0.005
+          )
+          and
+          (
+            sum(rate(http_requests_total{job="api",path="/simple_predict",status=~"5.."}[5m]))
+            / sum(rate(http_requests_total{job="api",path="/simple_predict"}[5m]))
+            > 14.4 * 0.005
+          )
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Доля 5xx на /simple_predict превысила 7,2% за 1 час и 5 минут"
+          description: "Бюджет ошибок расходуется быстрее нормы в 14,4 раза. Проверьте отказы модели, таймауты и состояние PostgreSQL."

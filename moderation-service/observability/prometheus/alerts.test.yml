@@ -1,0 +1,42 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 5s
+tests:
+  - name: sustained failures in both windows
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="200"}'
+        values: '0+80x65'
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="503"}'
+        values: '0+20x65'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: SimplePredictErrorBudgetBurn
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "Доля 5xx на /simple_predict превысила 7,2% за 1 час и 5 минут"
+              description: "Бюджет ошибок расходуется быстрее нормы в 14,4 раза. Проверьте отказы модели, таймауты и состояние PostgreSQL."
+  - name: only the short window exceeds the threshold
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="200"}'
+        values: '0+100x55 5580+80x4'
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="503"}'
+        values: '0+0x55 20+20x4'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: SimplePredictErrorBudgetBurn
+        exp_alerts: []
+  - name: only the long window exceeds the threshold
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="200"}'
+        values: '0+80x50 4100+100x9'
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="503"}'
+        values: '0+20x50 1000+0x9'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: SimplePredictErrorBudgetBurn
+        exp_alerts: []
